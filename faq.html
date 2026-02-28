@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <meta name="viewport" content="initial-scale=1.0, user-scalable=no" />
+    <link rel='stylesheet' href='http://fonts.googleapis.com/css?family=Exo:400' type='text/css' />
+    <link rel='stylesheet' href='http://fonts.googleapis.com/css?family=Droid+Serif' type='text/css' />
+    <link rel="stylesheet" href="css/smoothness/jquery-ui-1.8.17.custom.css" />
+    <link rel="stylesheet" href="css/basic.css" />
+    <script type="text/javascript" src="http://maps.googleapis.com/maps/api/js?key=AIzaSyAq_WOCnZ72FeijT8q50ZmOJj4XLI7XgVI&sensor=false"></script>
+    <script type="text/javascript" src="http://ajax.googleapis.com/ajax/libs/jquery/1.7.1/jquery.min.js"></script>
+    <script type="text/javascript" src="http://ajax.googleapis.com/ajax/libs/jqueryui/1.8.16/jquery-ui.min.js"></script>
+    <script type="text/javascript" src="../geodna.js"></script>
+    <script type="text/javascript">
+      var _gaq = _gaq || [];
+      _gaq.push(['_setAccount', 'UA-7709074-4']);
+      _gaq.push(['_trackPageview']);
+
+      (function() {
+        var ga = document.createElement('script'); ga.type = 'text/javascript'; ga.async = true;
+        ga.src = ('https:' == document.location.protocol ? 'https://ssl' : 'http://www') + '.google-analytics.com/ga.js';
+        var s = document.getElementsByTagName('script')[0]; s.parentNode.insertBefore(ga, s);
+      })();
+    </script>
+    <title>GeoDNA - FAQ</title>
+  </head>
+  <body>
+    <div id="header">
+        <h1>GeoDNA</h1>
+        <span class="info">
+          Represent latitude and longitude as a string encoding
+          that can be used for fast proximity searching.
+          No trigonometry required!
+        </span>
+        <ul id="links">
+          <li><a href="index.html">Home</a></li>
+          <li class="selected"><a href="faq.html">FAQ</a></li>
+          <li><a href="google-maps.html">Google Maps Demo</a></li>
+          <li><a href="download.html">Download &amp; Documentation</a></li>
+        </ul>
+        <!-- <a href="https://github.com/quile/geodna-js">GeoDNA</a> -->
+    </div>
+    <br />
+    <div id="content">
+      <h1>What is GeoDNA?</h1>
+      <p>
+      GeoDNA is a way to represent a latitude/longitude coordinate pair
+      as a string.  That sounds simple enough, but it's a special string
+      format: the longer it is, the more accurate it is.  More importantly,
+      each string uniquely defines a region of the earth's surface, so in
+      general, GeoDNA codes with similar prefixes are located near each other.
+      This can be used to perform proximity searching <b>using only string
+      comparisons</b> (like the SQL "LIKE" operator).
+      </p>
+      <p>
+      Example:  here is a map showing the area represented by the GeoDNA code
+      "wtatgccagcctattgttt" (the blue box), which happens to be some
+      fields in a Buenos Aires park where I used to play soccer:
+
+      <div id="las_heras_map" class="example_map"></div>
+      <script type="text/javascript">
+      var las_heras;
+      jQuery(function() {
+          las_heras = GeoDNA.map( 'wtatgccagcctattgttt', document.getElementById('las_heras_map'),
+                                  { zoom: 16,
+                                    disableDefaultUI: true,
+                                    scrollwheel: false
+                                  } );
+          var bbox = GeoDNA.boundingBoxPolygon( 'wtatgccagcctattgttt', {
+              strokeColor: "#00f",
+              strokeOpacity: 0.8,
+              strokeWeight: 2,
+              fillColor: "#00f",
+              fillOpacity: 0.35
+            });
+          bbox.setMap(las_heras);
+      });
+      </script>
+
+      </p>
+      <p>
+        Now, if you chop a character off the end of that, you get "wtatgccagcctattgtt".
+        That represents an area that's about 4 times bigger:
+
+        <div id="las_heras_map_2" class="example_map"></div>
+        <script type="text/javascript">
+        var las_heras2;
+        jQuery(function() {
+            las_heras2 = GeoDNA.map( 'wtatgccagcctattgtt', document.getElementById('las_heras_map_2'),
+                                     { zoom: 16,
+                                       disableDefaultUI: true,
+                                       scrollwheel: false
+                                     } );
+            var bbox = GeoDNA.boundingBoxPolygon( 'wtatgccagcctattgtt', {
+                strokeColor: "#00f",
+                strokeOpacity: 0.8,
+                strokeWeight: 2,
+                fillColor: "#00f",
+                fillOpacity: 0.35
+              });
+            bbox.setMap(las_heras2);
+        });
+        </script>
+      </p>
+      <p>
+        Chop another character off the end, and you get "wtatgccagcctattgt",
+        which represents an area that's about 4 times bigger than <em>that</em>:
+
+        <div id="las_heras_map_3" class="example_map"></div>
+        <script type="text/javascript">
+        var las_heras3;
+        jQuery(function() {
+            las_heras3 = GeoDNA.map( 'wtatgccagcctattgt', document.getElementById('las_heras_map_3'),
+                                     { zoom: 16,
+                                       disableDefaultUI: true,
+                                       scrollwheel: false
+                                     } );
+            var bbox = GeoDNA.boundingBoxPolygon( 'wtatgccagcctattgt', {
+                strokeColor: "#00f",
+                strokeOpacity: 0.8,
+                strokeWeight: 2,
+                fillColor: "#00f",
+                fillOpacity: 0.35
+              });
+            bbox.setMap(las_heras3);
+        });
+        </script>
+      </p>
+      <p>Each smaller area is contained within the larger one.</p>
+
+      <h1>What's With The Name?</h1>
+      <p>
+        Other than the first character (which is a 'w' or an 'e', designating
+        Western or Eastern hemisphere), we use the four DNA letters, "G", "T",
+        "A", and "C", to represent each further division of space, so the codes
+        resemble DNA chains.  Plus there's something nice about thinking of
+        the Earth's surface as a big inter-related organism.
+      </p>
+
+      <h1>Where Does it Come From?</h1>
+      <p>
+        The origin of this idea is Gustavo Niemeyer's "Geohash" system, which
+        you can find more info about at <a href="http://www.geohash.org">http://www.geohash.org</a>.
+        The system that <b>Geohash</b> uses results in a much shorter, tighter "code", but it's
+        not conducive to text-based proximity searching.  The "GeoDNA" system is unrolled so that
+        each character is exactly one level of detail further.  We developed this
+        system a few years ago at Action Without Borders to allow us to
+        perform fast proximity searching using the Xapian text indexing system.
+      </p>
+
+      <h1>How Can I Use It?</h1>
+      <p>
+        Once you understand how the geometry works (it's easy!) then you will start to
+        see how you can use it to perform fast proximity searching using only
+        simple text-based means.
+      </p>
+      <p>
+        For example, let's say you have some address data, complete with latitude
+        and longitude information, stored somewhere.  For example:
+      </p>
+      <pre>
+10 Downing Street, London W1,       UK,     ( 51.50339, -0.1275444 )
+221B Baker Street, London,          UK      ( 51.52399, -0.1584434 )
+145 Fleet Street,  London EC4A 2BU, UK      ( 51.51437, -0.1072883 )
+Getreidegasse 9,   5020 Salzburg,   Austria ( 47.80001, 13.0435609 )
+Domgasse 5,        1010 Vienna,     Austria ( 48.20817, 16.3749504 )
+...</pre>
+      <p>
+        You can preprocess all of
+        that data and add a GeoDNA code to each record:
+      </p>
+      <pre>
+10 Downing Street, London W1,       UK,     ( 51.50339, -0.1275444 ) wccttcttcttacaaaccag
+221B Baker Street, London,          UK      ( 51.52399, -0.1584434 ) wccttcttctcgggccagcg
+145 Fleet Street,  London EC4A 2BU, UK      ( 51.51437, -0.1072883 ) wccttcttctcgttgaacct
+Getreidegasse 9,   5020 Salzburg,   Austria ( 47.80001, 13.0435609 ) eaagtggcacaaactacgaa
+Domgasse 5,        1010 Vienna,     Austria ( 48.20817, 16.3749504 ) eaagtgcttatgatggtttt
+...</pre>
+      <p>
+        And now you can easily see how you can use that data to perform a rudimentary
+        proximity search.  Look at the three London GeoDNA numbers: they all share a common
+        prefix of 10 characters.  The two addresses in Austria (the house of Mozart's birth
+        in Salzburg, and his residence in Vienna, respectively) only share 6 characters
+        in common, which makes sense as they're in different cities.
+      </p>
+      <h1>But What About Advanced Searching?</h1>
+      <p>
+        The basic text search as described in the section above will generally work
+        OK, but it will fail miserably in certain circumstances.  For example,
+        let's add another address to our list:
+      </p>
+      <pre>
+Boleyn Ground, Green Street, London E19 9AZ, UK ( 51.531887, 0.0393104 ) eaaggaggagaggctcgg</pre>
+      </p>
+      <p>
+        Note the GeoDNA code is <i>radically different than the other London codes</i>.  This
+        is because of the way the GeoDNA algorithm divides up the surface of the earth to
+        generate the GeoDNA code.  So how can these GeoDNA codes be useful then?
+      </p>
+      <h2>Advanced Searching</h2>
+      <p>
+        You can greatly improve the accuracy and efficacy of your searching by
+        pre-calculating the GeoDNA codes that represent the neighbouring regions
+        to the one containing your target coordinates.  You can use the "neighbours"
+        API to get a list of neighbouring GeoDNA codes at any level of precision.
+        Depending on the distance you want to search, you should remove a few levels
+        of precision, derive the neighbours, then use the neighbour GeoDNA codes
+        to locate items.  In our example, let's say we want to find records in London,
+        around the "10 Downing Street" address.   So we take that location's GeoDNA
+        code, "wccttcttcttacaaaccag" and remove a few levels of precision, leaving us
+        with "wccttcttctt", and then get the neighbours:
+      </p>
+      <pre>
+        var neighbours = GeoDNA.neighbours( "wccttcttctt" );
+        ["wccttctttca", "wccttctttcc", "eaaggagggaa", "wccttcttctg",
+         "eaaggaggagg", "wccttcttcta", "wccttcttctc", "eaaggaggaga"]
+      </pre>
+      <p>
+        You can now use those eight, plus your original (at the same precision
+        level as the eight), as prefixes to search.  Every data record whose
+        GeoDNA code starts with one of those prefixes is in the Greater London
+        area.   You can see these features on the
+        <a href="google-maps.html">Google Maps Demo</a> page.
+
+      </p>
+      <h1>Can I Improve On That?</h1>
+      <p>
+        Yes.  Although the GeoDNA codes themselves represent rectangular-ish regions
+        on the earth's surface, you can build up complex areas using these
+        rectangles of different sizes.  For example, check out the <a href="index.html#radius">radius searching</a>
+        facility.
+      </p>
+      <h1>Who's Doing This?</h1>
+      <p>
+        Contact us at geodna -at- shoffle.com.
+      </p>
+      <p>
+        <br />
+        <br />
+        <br />
+      </p>
+    </div>
+
+    <div id="footer">
+        (c) 2012 <a href="http://www.shoffle.com">kd</a>
+    </div>
+
+  </body>
+</html>

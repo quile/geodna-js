@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <meta name="viewport" content="initial-scale=1.0, user-scalable=no" />
+    <link rel='stylesheet' href='http://fonts.googleapis.com/css?family=Exo:400' type='text/css' />
+    <link rel='stylesheet' href='http://fonts.googleapis.com/css?family=Droid+Serif' type='text/css' />
+    <link rel="stylesheet" href="css/smoothness/jquery-ui-1.8.17.custom.css" />
+    <link rel="stylesheet" href="css/basic.css" />
+    <script type="text/javascript" src="http://maps.googleapis.com/maps/api/js?key=AIzaSyAq_WOCnZ72FeijT8q50ZmOJj4XLI7XgVI&sensor=false"></script>
+    <script type="text/javascript" src="http://ajax.googleapis.com/ajax/libs/jquery/1.7.1/jquery.min.js"></script>
+    <script type="text/javascript" src="http://ajax.googleapis.com/ajax/libs/jqueryui/1.8.16/jquery-ui.min.js"></script>
+    <script type="text/javascript" src="../geodna.js"></script>
+    <script type="text/javascript">
+      var _gaq = _gaq || [];
+      _gaq.push(['_setAccount', 'UA-7709074-4']);
+      _gaq.push(['_trackPageview']);
+
+      (function() {
+        var ga = document.createElement('script'); ga.type = 'text/javascript'; ga.async = true;
+        ga.src = ('https:' == document.location.protocol ? 'https://ssl' : 'http://www') + '.google-analytics.com/ga.js';
+        var s = document.getElementsByTagName('script')[0]; s.parentNode.insertBefore(ga, s);
+      })();
+    </script>
+    <title>GeoDNA - Google Maps Demo</title>
+  </head>
+  <body>
+        <div id="header">
+            <h1>GeoDNA</h1>
+            <span class="info">
+              Represent latitude and longitude as a string encoding
+              that can be used for fast proximity searching.
+              No trigonometry required!
+            </span>
+            <ul id="links">
+              <li><a href="index.html">Home</a></li>
+              <li><a href="faq.html">FAQ</a></li>
+              <li class="selected">Google Maps Demo</li>
+              <li><a href="download.html">Download &amp; Documentation</a></li>
+            </ul>
+            <!-- <a href="https://github.com/quile/geodna-js">GeoDNA</a> -->
+        </div>
+        <br />
+        <div id="blurb">
+            <table>
+                <tr>
+                    <td>
+                        <p>
+                            The blue rectangle shows the area represented by the
+                        GeoDNA code.  Increasing the "precision" (which is the
+                        length of the GeoDNA code) will shrink the size of the
+                        rectangle by 1/4.
+                        </p>
+                        <p>
+                            <span class="important">
+                                All GeoDNA codes within the blue box share the same
+                                prefix.
+                            </span>
+                        <p>
+                    </td>
+                    <td>&nbsp;</td>
+                    <td>
+                        <p>
+                            Scroll around and change the zoom level to see how the GeoDNA
+                        codes map onto the surface.  Note, for example, that they are
+                        more elongated nearer the poles, more squat nearer the equator.
+                        </p>
+                        <p>
+                            The grey area represents the GeoDNA "neighbourhood" around
+                            the GeoDNA code.  You can easily calculate this using the API,
+                            allowing you to do fast radius searches with no trigonometry.
+                        </p>
+                    </td>
+                </tr>
+            </table>
+        </div>
+
+        <div id="map_canvas"></div>
+
+        <div id="map-form">
+          <fieldset>
+            <label for="geodna">GeoDNA:</label>
+            <br />
+            <input name="geodna" id="geodna" size="28" />
+            <br />
+            <label for="geo-dna-latitude">GeoDNA Latitude:</label>
+            <br />
+            <input name="geo-dna-latitude" id="geo-dna-latitude" size="20" />
+            <br />
+            <label for="geo-dna-longitude">GeoDNA Longitude:</label>
+            <br />
+            <input name="geo-dna-longitude" id="geo-dna-longitude" size="20" />
+
+            <br />
+            <label for="latitude">Actual Latitude of Centre:</label>
+            <br />
+            <input name="latitude" id="latitude" size="20" />
+            <br />
+            <label for="longitude">Actual Longitude of Centre:</label>
+            <br />
+            <input name="longitude" id="longitude" size="20" />
+            <br />
+            <label for="precision">Precision:</label>
+            <div id="precision"></div>
+            <input type="checkbox" name="neighbours" id="neighbours" checked="checked" value="1"
+                   onclick="showNeighbours = !showNeighbours; updateGeoDNA();" />
+            <label for="neighbours">Show neighbours</label>
+            <select name="neighbour-type" id="neighbour-type" onchange="if (jQuery(this).val() == 'circle') { jQuery('.radius').show(); } else { jQuery('.radius').hide(); }; updateGeoDNA();">
+              <option value="circle">Circle</option>
+              <option value="rectangle">Rectangle</option>
+            </select>
+            <br />
+            <label class="radius" for="radius">Radius (in km): <span id="current-radius"></span></label>
+            <div class="radius" id="radius"></div>
+          </fieldset>
+        </div>
+
+        <div id="dummy">&nbsp;</div>
+
+        <script type="text/javascript">
+             var map;
+             var bbox;
+             var precision = 10;
+             var showNeighbours = true;
+             var neighbours = [];
+             var marker;
+             var radius = 60;
+
+             function initialize() {
+                 var wellington = new google.maps.LatLng(-41.288889, 174.777222);
+
+                 jQuery( "#precision" ).slider({
+                     min: 3,
+                     max: 22,
+                     value: precision,
+                     slide: function( event, ui ) {
+                         precision = ui.value;
+                         updateGeoDNA();
+                     }
+                 });
+
+                 jQuery( "#radius" ).slider({
+                     min: 20,
+                     max: 200,
+                     step: 20,
+                     value: radius,
+                     slide: function( event, ui ) {
+                         radius = ui.value;
+                         jQuery("#current-radius").html( radius );
+                         updateGeoDNA();
+                     }
+                 });
+
+                 var myOptions = {
+                     zoom: 7,
+                     center: wellington,
+                     mapTypeId: google.maps.MapTypeId.ROADMAP
+                 };
+
+                 map = new google.maps.Map(document.getElementById('map_canvas'), myOptions);
+                 google.maps.event.addListener( map, 'center_changed', updateGeoDNA );
+                 updateGeoDNA();
+             }
+
+             function updateGeoDNA() {
+                 //console.log("Precision is " + precision);
+                 var geodna = GeoDNA.encodeGoogleLatLng( map.getCenter(), { precision: precision } );
+                 var decoded = GeoDNA.decode( geodna );
+                 jQuery("#geodna").val( geodna );
+                 jQuery("#latitude").val( GeoDNA.normalise( map.getCenter().lat(), 0 )[0] );
+                 jQuery("#longitude").val( GeoDNA.normalise( 0, map.getCenter().lng() )[1] );
+                 jQuery("#geo-dna-latitude").val( decoded[0] );
+                 jQuery("#geo-dna-longitude").val( decoded[1] );
+
+                 // place a marker at the center of the GeoDNA box
+                 if ( marker ) {
+                     marker.setMap(null);
+                 }
+                 marker = new google.maps.Marker({
+                     position: new google.maps.LatLng( decoded[0], decoded[1]),
+                     title:"GeoDNA"
+                 });
+                 marker.setMap(map);
+
+                 // draw the bounding box representing the GeoDNA code.
+                 if ( bbox ) {
+                     bbox.setMap(null);
+                 }
+                 bbox = GeoDNA.boundingBoxPolygon( geodna, {
+                     strokeColor: "#00f",
+                     strokeOpacity: 0.8,
+                     strokeWeight: 2,
+                     fillColor: "#00f",
+                     fillOpacity: 0.35
+                   });
+                 bbox.setMap(map);
+
+                 // draw the neighbours if the user wants
+                 var bounds = GeoDNA.boundingBox( geodna );
+
+                 for ( var i = 0; i < neighbours.length; i++ ) {
+                     var box = neighbours[i];
+                     box.setMap(null);
+                 }
+                 neighbours = [];
+
+                 if ( showNeighbours ) {
+                     var neighbour_codes;
+                     if ( jQuery("#neighbour-type").val() == "circle" ) {
+                         neighbour_codes = GeoDNA.reduce( GeoDNA.neighboursWithinRadius( geodna, radius ) );
+                     } else {
+                         neighbour_codes = GeoDNA.neighbours( geodna );
+                     }
+
+                     for ( var i = 0; i < neighbour_codes.length; i++ ) {
+                         var n = GeoDNA.boundingBoxPolygon( neighbour_codes[i], {
+                             strokeColor: "#000",
+                             strokeOpacity: 0.6,
+                             strokeWeight: 2,
+                             fillColor: "#000",
+                             fillOpacity: 0.2
+                         });
+
+                         var bits = GeoDNA.decode( neighbour_codes[i] );
+                         //console.log( [ neighbour_codes[i], bits[0], bits[1] ] );
+                         n.setMap(map);
+                         neighbours[neighbours.length] = n;
+                     }
+                 }
+             }
+
+             jQuery(initialize);
+         </script>
+
+  </body>
+</html>

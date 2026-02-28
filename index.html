@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <meta name="viewport" content="initial-scale=1.0, user-scalable=no" />
+    <link rel='stylesheet' href='http://fonts.googleapis.com/css?family=Exo:400' type='text/css' />
+    <link rel='stylesheet' href='http://fonts.googleapis.com/css?family=Droid+Serif' type='text/css' />
+    <link rel="stylesheet" href="css/smoothness/jquery-ui-1.8.17.custom.css" />
+    <link rel="stylesheet" href="css/basic.css" />
+    <script type="text/javascript" src="http://maps.googleapis.com/maps/api/js?key=AIzaSyAq_WOCnZ72FeijT8q50ZmOJj4XLI7XgVI&sensor=false"></script>
+    <script type="text/javascript" src="http://ajax.googleapis.com/ajax/libs/jquery/1.7.1/jquery.min.js"></script>
+    <script type="text/javascript" src="http://ajax.googleapis.com/ajax/libs/jqueryui/1.8.16/jquery-ui.min.js"></script>
+    <script type="text/javascript" src="../geodna.js"></script>
+    <script type="text/javascript">
+      var _gaq = _gaq || [];
+      _gaq.push(['_setAccount', 'UA-7709074-4']);
+      _gaq.push(['_trackPageview']);
+
+      (function() {
+        var ga = document.createElement('script'); ga.type = 'text/javascript'; ga.async = true;
+        ga.src = ('https:' == document.location.protocol ? 'https://ssl' : 'http://www') + '.google-analytics.com/ga.js';
+        var s = document.getElementsByTagName('script')[0]; s.parentNode.insertBefore(ga, s);
+      })();
+    </script>
+    <title>GeoDNA - Encode latitude and longitude in a string format that is friendly to text-based searching</title>
+  </head>
+  <body>
+    <div id="header">
+        <h1>GeoDNA</h1>
+        <span class="info">
+          Represent latitude and longitude as a string encoding
+          that can be used for fast proximity searching.
+          No trigonometry required!
+        </span>
+        <ul id="links">
+          <li class="selected"><a href="index.html">Home</a></li>
+          <li><a href="faq.html">FAQ</a></li>
+          <li><a href="google-maps.html">Google Maps Demo</a></li>
+          <li><a href="download.html">Download &amp; Documentation</a></li>
+        </ul>
+        <!-- <a href="https://github.com/quile/geodna-js">GeoDNA</a> -->
+    </div>
+    <br />
+    <div id="content">
+        <div id="blog">
+            <h1>Latest Updates</h1>
+
+			<a name="greenwich" />
+			<h2>Greenwich Bug Fixed</h2>
+			<div class="date">Feb 26, 2012</div>
+			<p>
+				There was a bug in the <i>neighboursWithinRadius</i> function - 
+                it was not working correctly if the circle crossed the Greenwich
+				Meridian.  That should be fixed now, and available on github.
+			</p>
+
+            <a name="hacker-news" />
+            <h2>Welcome Hacker News Folks!</h2>
+            <div class="date">Feb 25, 2012</div>
+            <p>
+                If you're coming from <em>hacker news</em> because you're
+                curious about the site, you should probably head over to the
+                <a href="faq.html">FAQ</a> to get the gist, and then to the
+                <a href="google-maps.html">google maps demo</a> to see
+                how it all fits together.
+                <br />
+                <br />
+            </p>
+
+            <a name="radius" />
+            <h2>Radius Searching</h2>
+            <div class="date">Feb 25, 2012</div>
+            <p>
+                Today I added something to the <a href="download.html">JS library</a> that's pretty
+                cool: given a GeoDNA code and a radius, it generates
+                <strong>the minimal covering set of all GeoDNA codes required to
+                represent that radius</strong>.  In terms of real-world applications,
+                this is useful because you often want to perform radius-based
+                searching centred on a specific point.
+            </p>
+            <p>
+                For example, if you wanted to perform a proximity search
+                of your data to find all records within 40km of
+                "wtaatcagtca" (Cuzco, Peru), then you call
+                <pre>
+    var neighbours = GeoDNA.neighboursWithinRadius( "wtaatcagtca", 40, { precision: 11 } );
+    ["wtaatcagcta", "wtaatcagcgt", "wtaatcagctg", "wtaatcagctt",
+     "wtaatcagtac", "wtaatcagtca", "wtaatcagtcc", "wtaatcatgaa",
+     "wtaatcagtat", "wtaatcagtcg", "wtaatcagtct", "wtaatcagtta"]</pre>
+                <br />
+                you will get back a set of codes, often of different sizes (but never
+                smaller than precision 11), that entirely cover
+                the circle of radius 40km around Cuzco.
+            </p>
+            <p>
+                You can then find any records in that area by simply locating all your
+                records whose GeoDNA starts with any of those codes.  Text-based prefix
+                searching is usually extremely fast.
+            </p>
+            <p>
+                Check out the <a href="google-maps.html">google maps demo</a> to see
+                the system generate these covering codes.
+            </p>
+        </div>
+    </div>
+
+    <div id="footer">
+        (c) 2012 <a href="http://www.shoffle.com">kd</a>
+    </div>
+
+  </body>
+</html>

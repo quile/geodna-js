@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <meta name="viewport" content="initial-scale=1.0, user-scalable=no" />
+    <link rel='stylesheet' href='http://fonts.googleapis.com/css?family=Exo:400' type='text/css' />
+    <link rel='stylesheet' href='http://fonts.googleapis.com/css?family=Droid+Serif' type='text/css' />
+    <link rel="stylesheet" href="css/smoothness/jquery-ui-1.8.17.custom.css" />
+    <link rel="stylesheet" href="css/basic.css" />
+    <script type="text/javascript" src="http://maps.googleapis.com/maps/api/js?key=AIzaSyAq_WOCnZ72FeijT8q50ZmOJj4XLI7XgVI&sensor=false"></script>
+    <script type="text/javascript" src="http://ajax.googleapis.com/ajax/libs/jquery/1.7.1/jquery.min.js"></script>
+    <script type="text/javascript" src="http://ajax.googleapis.com/ajax/libs/jqueryui/1.8.16/jquery-ui.min.js"></script>
+    <script type="text/javascript" src="../geodna.js"></script>
+    <script type="text/javascript">
+      var _gaq = _gaq || [];
+      _gaq.push(['_setAccount', 'UA-7709074-4']);
+      _gaq.push(['_trackPageview']);
+
+      (function() {
+        var ga = document.createElement('script'); ga.type = 'text/javascript'; ga.async = true;
+        ga.src = ('https:' == document.location.protocol ? 'https://ssl' : 'http://www') + '.google-analytics.com/ga.js';
+        var s = document.getElementsByTagName('script')[0]; s.parentNode.insertBefore(ga, s);
+      })();
+    </script>
+    <title>GeoDNA - Download</title>
+  </head>
+  <body>
+    <div id="header">
+        <h1>GeoDNA</h1>
+        <span class="info">
+          Represent latitude and longitude as a string encoding
+          that can be used for fast proximity searching.
+          No trigonometry required!
+        </span>
+        <ul id="links">
+          <li><a href="index.html">Home</a></li>
+          <li><a href="faq.html">FAQ</a></li>
+          <li><a href="google-maps.html">Google Maps Demo</a></li>
+          <li class="selected"><a href="download.html">Download &amp; Documentation</a></li>
+        </ul>
+        <!-- <a href="https://github.com/quile/geodna-js">GeoDNA</a> -->
+    </div>
+    <br />
+    <h1>Download</h1>
+    <h2>Perl</h2>
+    <p>
+      The preferred method for installing and using the Perl module is
+      to install it from CPAN.
+    <p>
+    <pre>
+cpanm Geo::DNA</pre>
+    <p>
+      However, you can also get the source directly from the github
+      repository:
+    </p>
+    <pre>
+<a href="https://github.com/quile/geodna-perl">https://github.com/quile/geodna-perl</a></pre>
+    <p>
+    </p>
+    <h2>Javascript</h2>
+    <p>
+      The Javascript github repository is here:
+    <p>
+    <pre>
+<a href="https://github.com/quile/geodna-js">https://github.com/quile/geodna-js</a></pre>
+    <h2>Python</h2>
+    <p>
+      The Python implementation of this system is called "geoprint" and is
+      part of the "xodb" package found here:
+    </p>
+    <pre>
+<a href="https://bitbucket.org/pelletier_michel/xodb">https://bitbucket.org/pelletier_michel/xodb</a></pre>
+    <p>
+      Note that although it produces and consumes the same codes, the naming is a bit different
+      and the API does not correspond exactly.
+    </p>
+
+    <h1>Documentation</h1>
+    <h2>Perl</h2>
+    <p>
+      Once installed, you can use <em>perldoc Geo::DNA</em> for documentation, or find it
+      at the github repo, listed above.
+    </p>
+    <h2>Javascript</h2>
+    <p>
+      The javascript documentation can be found at the github repo, listed above.
+    </p>
+    <h2>Python</h2>
+    <p>
+      The file xodb/tools/geoprint.py in the source of the repo listed above has
+      decent documentation.
+    </p>
+    <br />
+    <br />
+    <div id="footer">
+        (c) 2012 <a href="http://www.shoffle.com">kd</a>
+    </div>
+
+  </body>
+</html>
